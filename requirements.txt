@@ -1,0 +1,11 @@
+langchain
+langchain-anthropic
+langchain-community
+langchain-chroma
+langgraph
+chromadb
+sentence-transformers
+duckduckgo-search
+wikipedia
+python-dotenv
+pydantic
