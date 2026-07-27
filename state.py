@@ -1,14 +1,20 @@
-from typing import Annotated, Literal, TypedDict
-from langchain_core.messages import AnyMessage
-from langgraph.graph.message import add_messages
-from models import Recipe
+from __future__ import annotations
+
+from typing import Any, Dict, List, TypedDict
+
+from models import MealPlan, MealRequest, RetrievalHit
 
 
-class RecipeGraphState(TypedDict):
-    messages: Annotated[list[AnyMessage], add_messages]
+class NutriGraphState(TypedDict, total=False):
     user_query: str
-    intent: Literal["find_recipe", "match_ingredients"]
-    search_results: str
-    recipe: Recipe | None
-    rag_results: list[Recipe]
+    user_profile: Dict[str, Any]
+    request: MealRequest
+    candidates: List[RetrievalHit]
+    plan: MealPlan
+    retrieval_backend: str
+    cache_key: str
+    cache_hit: bool
+    recovery_count: int
+    needs_recovery: bool
+    trace: List[str]
     final_response: str

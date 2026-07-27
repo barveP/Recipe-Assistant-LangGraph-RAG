@@ -1,82 +1,130 @@
-# Recipe Assistant — LangGraph + RAG
+# NutriGraph
 
-A recipe assistant that can search the web for recipes and help you figure out what to cook with the ingredients you already have. Built with LangGraph for workflow orchestration, ChromaDB as a vector store, and Claude as the LLM.
+Personalized meal planning and recipe discovery with LangGraph, Python,
+Neo4j, and Redis.
 
-## How It Works
+NutriGraph takes a request such as:
 
-The assistant has two workflows, and it picks the right one based on what you ask.
+```text
+Create a 3-day high-protein meal plan under $18 per day.
+I am allergic to dairy and peanuts.
+```
 
-**If you ask for a recipe** (e.g., "How do I make pad thai?"), it searches DuckDuckGo and Wikipedia, pulls together the information, parses it into a clean structured recipe, and stores it in a local ChromaDB vector database for later.
+It finds recipes, builds a meal plan, applies safe ingredient swaps, and checks
+nutrition, allergies, variety, and cost.
 
-**If you ask what you can cook** (e.g., "What can I make with eggs, pasta, and cheese?"), it searches the vector database for recipes whose ingredients are similar to what you have, and gives you suggestions.
+## What it demonstrates
 
-The more recipes you search for, the smarter the ingredient matching gets — the vector store builds up over time.
+- An eight-step LangGraph workflow with automatic recovery.
+- Three retrieval methods: vector similarity, keyword matching, and a Neo4j
+  recipe graph.
+- Meal-plan optimization across nutrition, allergies, variety, and cost.
+- Redis caching that skips retrieval and planning for repeated requests.
 
-![LangGraph Workflow](resources/LangGraph.png)
+The project intentionally uses simple Python functions and a small JSON recipe
+catalog. It does not require an LLM or API key.
 
-The LLM classifies your intent at the top of the graph and routes you down the appropriate path. Both paths end at a shared format step before returning the response.
+## Workflow
 
+```mermaid
+flowchart LR
+    A["1. Understand request"] --> B{"Cached?"}
+    B -- No --> C["2. Retrieve"]
+    C --> D["3. Rank"]
+    D --> E["4. Compose plan"]
+    E --> F["5. Check nutrition"]
+    F --> G["6. Apply swaps"]
+    G --> H["7. Optimize"]
+    H -- "Constraints fail" --> C
+    H -- "Constraints pass" --> I["8. Finalize"]
+    B -- Yes --> I
+```
 
-## Tech Stack
+Recovery retries at most twice and increases the candidate pool on each pass.
 
-- **LangGraph** — State graph with conditional edges for workflow orchestration
-- **LangChain** — Tool calling, structured output, LLM integration
-- **Claude Sonnet 4** — Intent classification, recipe parsing, suggestion generation
-- **ChromaDB** — Persistent vector store for recipe embeddings
-- **HuggingFace Embeddings** — Local `all-MiniLM-L6-v2` model for embedding recipes (no API key needed)
-- **Pydantic** — Data validation and structured output models
-- **DuckDuckGo + Wikipedia** — Web search tools for fetching recipe information
+## Retrieval
 
-## Setup
+The three result lists are merged with reciprocal-rank fusion:
+
+1. **Vector search** uses small feature vectors created from recipe text.
+2. **Keyword search** counts exact query-term matches.
+3. **Graph search** queries Neo4j relationships between recipes, ingredients,
+   diets, and allergens.
+
+If Neo4j is not running, the graph search uses the same relationships from the
+local recipe catalog.
+
+## Run locally
+
+Requires Python 3.10 or newer.
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+python main.py --demo
 ```
 
-Create a `.env` file with your Anthropic API key:
-
-```
-ANTHROPIC_API_KEY=your-key-here
-```
-
-## Usage
+Other examples:
 
 ```bash
-python3 main.py
+python main.py "Create a 3-day vegan meal plan under $15 per day"
+python main.py "Find a high-protein dinner with chicken and broccoli"
+python main.py --profile examples/profile.json "Plan meals for 3 days"
+python main.py
 ```
 
-Start by searching for a few recipes to populate the vector store:
+The default mode runs without external services.
 
-```
-Ask me about recipes > Find me a recipe for tomato soup
-Ask me about recipes > How do I make pasta carbonara?
-Ask me about recipes > Recipe for chicken stir fry
-```
+## Use Neo4j and Redis
 
-Then ask what you can cook with what you have:
-
-```
-Ask me about recipes > What can I make with eggs, pasta, and parmesan?
+```bash
+cp .env.example .env
+docker compose up -d --wait
+python scripts/seed_neo4j.py
+python main.py --demo
 ```
 
-The assistant will match your ingredients against stored recipes and suggest what you can make, noting any missing ingredients.
+- Neo4j browser: `http://localhost:7474`
+- Redis: `redis://localhost:6379/0`
 
-### Workflow A — Recipe Search
+Stop the services with:
 
-Searching for "how to make chicken fried rice" — the agent searches the web and Wikipedia, parses the results into a structured recipe, and stores it in ChromaDB.
+```bash
+docker compose stop
+```
 
-![Workflow A — Recipe Search](resources/workflow-1.png)
+## Cache benchmark
 
-### Workflow B — Ingredient Matching (RAG)
+```bash
+python scripts/benchmark_cache.py
+```
 
-Asking "I have chicken, thyme, lemon, chicken broth, and some veggies. What can I make?" — the agent extracts ingredients, searches ChromaDB for matching recipes, and suggests what you can cook.
+The script compares complete planning runs with cached runs and prints the
+measured speedup. With `REDIS_URL` configured, it benchmarks Redis; otherwise,
+it uses the in-memory cache.
 
-![Workflow B — Ingredient Matching](resources/workflow-2.png)
+## Tests
 
-## Notes
+```bash
+NUTRIGRAPH_VERBOSE=0 pytest
+```
 
-- The first run downloads the embedding model (~80MB) — this is a one-time download.
-- The ingredient matching only works after you've searched for some recipes first. The vector store starts empty and builds up as you use the app.
-- Recipes persist between sessions in the `vectorstore/` directory.
+The tests cover parsing, all three retrieval channels, allergy substitutions,
+the four constraints, all eight graph nodes, recovery, and caching.
+
+## Main files
+
+```text
+graph.py          Eight-node LangGraph definition
+nodes.py          Workflow steps
+retrieval.py      Vector, keyword, and Neo4j retrieval
+planner.py        Swaps, constraint checks, and optimization
+query_parser.py   Natural-language constraint parsing
+models.py         Small Pydantic data models
+cache.py          Redis and in-memory caching
+data/recipes.json Sample recipe catalog
+```
+
+Nutrition values and prices are sample project data, not medical or pricing
+advice.

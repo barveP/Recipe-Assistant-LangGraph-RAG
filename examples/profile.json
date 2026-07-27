@@ -1,0 +1,9 @@
+{
+  "dietary_preferences": ["high-protein"],
+  "allergies": ["dairy", "peanuts"],
+  "disliked_ingredients": ["mushrooms"],
+  "available_ingredients": ["chicken breast", "brown rice", "broccoli"],
+  "daily_budget": 18,
+  "calorie_target": 1800,
+  "protein_target_g": 100
+}

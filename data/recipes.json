@@ -1,0 +1,713 @@
+[
+  {
+    "id": "berry-oatmeal",
+    "title": "Berry Almond Oatmeal",
+    "description": "Creamy oats with berries, chia, and toasted almonds.",
+    "ingredients": [
+      "rolled oats",
+      "milk",
+      "blueberries",
+      "strawberries",
+      "chia seeds",
+      "almonds",
+      "maple syrup"
+    ],
+    "instructions": "Simmer oats with milk for 6 minutes. Fold in berries and chia. Top with almonds and maple syrup.",
+    "cooking_time": "10 minutes",
+    "cuisine": "american",
+    "meal_types": [
+      "breakfast"
+    ],
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "allergens": [
+      "dairy",
+      "tree nuts"
+    ],
+    "nutrition": {
+      "calories": 430,
+      "protein_g": 16,
+      "carbs_g": 62,
+      "fat_g": 14,
+      "fiber_g": 12
+    },
+    "cost_per_serving": 2.4,
+    "substitutions": {
+      "milk": "oat milk",
+      "almonds": "toasted pumpkin seeds"
+    }
+  },
+  {
+    "id": "tofu-scramble",
+    "title": "Garden Tofu Scramble",
+    "description": "Savory tofu scramble with spinach, peppers, and turmeric.",
+    "ingredients": [
+      "firm tofu",
+      "spinach",
+      "bell pepper",
+      "onion",
+      "turmeric",
+      "nutritional yeast",
+      "olive oil"
+    ],
+    "instructions": "Sauté vegetables, crumble in tofu, season, and cook until lightly browned.",
+    "cooking_time": "15 minutes",
+    "cuisine": "american",
+    "meal_types": [
+      "breakfast",
+      "lunch"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {
+      "calories": 360,
+      "protein_g": 27,
+      "carbs_g": 20,
+      "fat_g": 21,
+      "fiber_g": 7
+    },
+    "cost_per_serving": 3.1,
+    "substitutions": {
+      "firm tofu": "chickpea scramble"
+    }
+  },
+  {
+    "id": "greek-yogurt-parfait",
+    "title": "Greek Yogurt Fruit Parfait",
+    "description": "High-protein yogurt layered with fruit and crunchy granola.",
+    "ingredients": [
+      "greek yogurt",
+      "banana",
+      "raspberries",
+      "granola",
+      "honey",
+      "walnuts"
+    ],
+    "instructions": "Layer yogurt, sliced fruit, and granola. Finish with honey and walnuts.",
+    "cooking_time": "5 minutes",
+    "cuisine": "mediterranean",
+    "meal_types": [
+      "breakfast",
+      "snack"
+    ],
+    "dietary_tags": [
+      "vegetarian",
+      "gluten-free"
+    ],
+    "allergens": [
+      "dairy",
+      "tree nuts"
+    ],
+    "nutrition": {
+      "calories": 390,
+      "protein_g": 25,
+      "carbs_g": 48,
+      "fat_g": 12,
+      "fiber_g": 7
+    },
+    "cost_per_serving": 2.8,
+    "substitutions": {
+      "greek yogurt": "coconut yogurt",
+      "walnuts": "sunflower seeds",
+      "granola": "gluten-free granola"
+    }
+  },
+  {
+    "id": "egg-avocado-toast",
+    "title": "Egg and Avocado Toast",
+    "description": "Whole-grain toast with avocado, eggs, and tomato.",
+    "ingredients": [
+      "whole-grain bread",
+      "eggs",
+      "avocado",
+      "tomato",
+      "lemon",
+      "red pepper flakes"
+    ],
+    "instructions": "Toast bread, mash avocado with lemon, and top with cooked eggs and tomato.",
+    "cooking_time": "12 minutes",
+    "cuisine": "american",
+    "meal_types": [
+      "breakfast",
+      "lunch"
+    ],
+    "dietary_tags": [
+      "vegetarian",
+      "dairy-free"
+    ],
+    "allergens": [
+      "eggs",
+      "gluten"
+    ],
+    "nutrition": {
+      "calories": 470,
+      "protein_g": 22,
+      "carbs_g": 44,
+      "fat_g": 24,
+      "fiber_g": 11
+    },
+    "cost_per_serving": 3.4,
+    "substitutions": {
+      "whole-grain bread": "gluten-free bread",
+      "eggs": "seasoned white beans"
+    }
+  },
+  {
+    "id": "lentil-soup",
+    "title": "Mediterranean Lentil Soup",
+    "description": "A hearty tomato lentil soup with carrots and greens.",
+    "ingredients": [
+      "brown lentils",
+      "tomatoes",
+      "carrots",
+      "celery",
+      "spinach",
+      "onion",
+      "garlic",
+      "vegetable broth"
+    ],
+    "instructions": "Sauté aromatics, add lentils, tomatoes, and broth, then simmer until tender. Stir in spinach.",
+    "cooking_time": "40 minutes",
+    "cuisine": "mediterranean",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [],
+    "nutrition": {
+      "calories": 460,
+      "protein_g": 26,
+      "carbs_g": 76,
+      "fat_g": 7,
+      "fiber_g": 24
+    },
+    "cost_per_serving": 2.6,
+    "substitutions": {}
+  },
+  {
+    "id": "chicken-quinoa-bowl",
+    "title": "Lemon Chicken Quinoa Bowl",
+    "description": "Herbed chicken and quinoa with cucumber and lemon dressing.",
+    "ingredients": [
+      "chicken breast",
+      "quinoa",
+      "cucumber",
+      "tomatoes",
+      "spinach",
+      "lemon",
+      "olive oil",
+      "feta"
+    ],
+    "instructions": "Cook quinoa and grill seasoned chicken. Assemble with vegetables, feta, and lemon dressing.",
+    "cooking_time": "30 minutes",
+    "cuisine": "mediterranean",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "gluten-free",
+      "high-protein"
+    ],
+    "allergens": [
+      "dairy"
+    ],
+    "nutrition": {
+      "calories": 610,
+      "protein_g": 52,
+      "carbs_g": 55,
+      "fat_g": 20,
+      "fiber_g": 9
+    },
+    "cost_per_serving": 5.7,
+    "substitutions": {
+      "feta": "dairy-free feta"
+    }
+  },
+  {
+    "id": "chickpea-wrap",
+    "title": "Crunchy Chickpea Salad Wrap",
+    "description": "Mashed chickpea salad with crisp vegetables in a soft wrap.",
+    "ingredients": [
+      "chickpeas",
+      "whole-wheat tortilla",
+      "celery",
+      "carrots",
+      "lettuce",
+      "tahini",
+      "lemon"
+    ],
+    "instructions": "Mash chickpeas with tahini and lemon, fold in vegetables, and roll in the tortilla.",
+    "cooking_time": "12 minutes",
+    "cuisine": "middle eastern",
+    "meal_types": [
+      "lunch"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free"
+    ],
+    "allergens": [
+      "gluten",
+      "sesame"
+    ],
+    "nutrition": {
+      "calories": 510,
+      "protein_g": 21,
+      "carbs_g": 72,
+      "fat_g": 17,
+      "fiber_g": 15
+    },
+    "cost_per_serving": 3.0,
+    "substitutions": {
+      "whole-wheat tortilla": "corn tortillas",
+      "tahini": "white bean spread"
+    }
+  },
+  {
+    "id": "turkey-hummus-pita",
+    "title": "Turkey Hummus Pita",
+    "description": "Lean turkey, hummus, and vegetables in a whole-wheat pita.",
+    "ingredients": [
+      "turkey breast",
+      "whole-wheat pita",
+      "hummus",
+      "cucumber",
+      "tomato",
+      "lettuce"
+    ],
+    "instructions": "Warm the pita, spread with hummus, and fill with turkey and vegetables.",
+    "cooking_time": "10 minutes",
+    "cuisine": "mediterranean",
+    "meal_types": [
+      "lunch"
+    ],
+    "dietary_tags": [
+      "high-protein",
+      "dairy-free"
+    ],
+    "allergens": [
+      "gluten",
+      "sesame"
+    ],
+    "nutrition": {
+      "calories": 480,
+      "protein_g": 39,
+      "carbs_g": 52,
+      "fat_g": 13,
+      "fiber_g": 9
+    },
+    "cost_per_serving": 4.6,
+    "substitutions": {
+      "whole-wheat pita": "gluten-free wrap",
+      "hummus": "white bean spread"
+    }
+  },
+  {
+    "id": "salmon-rice-bowl",
+    "title": "Ginger Salmon Rice Bowl",
+    "description": "Roasted salmon, brown rice, and broccoli with ginger sauce.",
+    "ingredients": [
+      "salmon",
+      "brown rice",
+      "broccoli",
+      "carrots",
+      "ginger",
+      "soy sauce",
+      "sesame oil"
+    ],
+    "instructions": "Roast salmon and broccoli. Serve over rice with carrots and ginger sauce.",
+    "cooking_time": "30 minutes",
+    "cuisine": "japanese",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "pescatarian",
+      "dairy-free",
+      "high-protein"
+    ],
+    "allergens": [
+      "fish",
+      "soy",
+      "sesame"
+    ],
+    "nutrition": {
+      "calories": 650,
+      "protein_g": 43,
+      "carbs_g": 67,
+      "fat_g": 23,
+      "fiber_g": 9
+    },
+    "cost_per_serving": 6.8,
+    "substitutions": {
+      "soy sauce": "coconut aminos",
+      "sesame oil": "olive oil"
+    }
+  },
+  {
+    "id": "black-bean-tacos",
+    "title": "Black Bean Sweet Potato Tacos",
+    "description": "Smoky beans and roasted sweet potato in corn tortillas.",
+    "ingredients": [
+      "black beans",
+      "sweet potato",
+      "corn tortillas",
+      "cabbage",
+      "avocado",
+      "lime",
+      "salsa"
+    ],
+    "instructions": "Roast seasoned sweet potato, warm beans and tortillas, then assemble with cabbage, avocado, and salsa.",
+    "cooking_time": "30 minutes",
+    "cuisine": "mexican",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [],
+    "nutrition": {
+      "calories": 560,
+      "protein_g": 19,
+      "carbs_g": 91,
+      "fat_g": 16,
+      "fiber_g": 22
+    },
+    "cost_per_serving": 3.2,
+    "substitutions": {}
+  },
+  {
+    "id": "peanut-noodles",
+    "title": "Spicy Peanut Tofu Noodles",
+    "description": "Rice noodles and tofu in a creamy peanut-lime sauce.",
+    "ingredients": [
+      "rice noodles",
+      "firm tofu",
+      "peanut butter",
+      "lime",
+      "carrots",
+      "cabbage",
+      "soy sauce"
+    ],
+    "instructions": "Cook noodles, sear tofu, whisk the sauce, and toss everything with the vegetables.",
+    "cooking_time": "25 minutes",
+    "cuisine": "thai",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free"
+    ],
+    "allergens": [
+      "peanuts",
+      "soy"
+    ],
+    "nutrition": {
+      "calories": 620,
+      "protein_g": 28,
+      "carbs_g": 78,
+      "fat_g": 24,
+      "fiber_g": 10
+    },
+    "cost_per_serving": 3.8,
+    "substitutions": {
+      "peanut butter": "sunflower seed butter",
+      "soy sauce": "coconut aminos",
+      "firm tofu": "chickpeas"
+    }
+  },
+  {
+    "id": "chicken-stir-fry",
+    "title": "Chicken Vegetable Stir-Fry",
+    "description": "Quick chicken and colorful vegetables in a savory sauce.",
+    "ingredients": [
+      "chicken breast",
+      "broccoli",
+      "bell pepper",
+      "snap peas",
+      "brown rice",
+      "soy sauce",
+      "ginger"
+    ],
+    "instructions": "Stir-fry chicken, add vegetables, and finish with ginger sauce. Serve over rice.",
+    "cooking_time": "25 minutes",
+    "cuisine": "chinese",
+    "meal_types": [
+      "dinner"
+    ],
+    "dietary_tags": [
+      "dairy-free",
+      "high-protein"
+    ],
+    "allergens": [
+      "soy"
+    ],
+    "nutrition": {
+      "calories": 590,
+      "protein_g": 48,
+      "carbs_g": 65,
+      "fat_g": 15,
+      "fiber_g": 10
+    },
+    "cost_per_serving": 5.2,
+    "substitutions": {
+      "soy sauce": "coconut aminos"
+    }
+  },
+  {
+    "id": "coconut-chickpea-curry",
+    "title": "Coconut Chickpea Curry",
+    "description": "Chickpeas and spinach simmered in a fragrant tomato coconut sauce.",
+    "ingredients": [
+      "chickpeas",
+      "coconut milk",
+      "tomatoes",
+      "spinach",
+      "onion",
+      "garlic",
+      "curry powder",
+      "brown rice"
+    ],
+    "instructions": "Sauté aromatics, bloom spices, add tomatoes, chickpeas, and coconut milk, then simmer and fold in spinach.",
+    "cooking_time": "35 minutes",
+    "cuisine": "indian",
+    "meal_types": [
+      "dinner"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [],
+    "nutrition": {
+      "calories": 640,
+      "protein_g": 21,
+      "carbs_g": 88,
+      "fat_g": 24,
+      "fiber_g": 18
+    },
+    "cost_per_serving": 3.4,
+    "substitutions": {}
+  },
+  {
+    "id": "turkey-meatballs",
+    "title": "Turkey Meatballs with Whole-Wheat Pasta",
+    "description": "Lean turkey meatballs, tomato sauce, and whole-wheat pasta.",
+    "ingredients": [
+      "ground turkey",
+      "whole-wheat pasta",
+      "tomato sauce",
+      "egg",
+      "breadcrumbs",
+      "parmesan",
+      "spinach"
+    ],
+    "instructions": "Bake seasoned meatballs, cook pasta, and combine with tomato sauce and spinach.",
+    "cooking_time": "40 minutes",
+    "cuisine": "italian",
+    "meal_types": [
+      "dinner"
+    ],
+    "dietary_tags": [
+      "high-protein"
+    ],
+    "allergens": [
+      "eggs",
+      "gluten",
+      "dairy"
+    ],
+    "nutrition": {
+      "calories": 680,
+      "protein_g": 50,
+      "carbs_g": 76,
+      "fat_g": 20,
+      "fiber_g": 11
+    },
+    "cost_per_serving": 5.4,
+    "substitutions": {
+      "whole-wheat pasta": "chickpea pasta",
+      "egg": "flax egg",
+      "breadcrumbs": "gluten-free oats",
+      "parmesan": "nutritional yeast"
+    }
+  },
+  {
+    "id": "shrimp-fajita-bowl",
+    "title": "Shrimp Fajita Bowl",
+    "description": "Spiced shrimp, peppers, black beans, and rice with lime.",
+    "ingredients": [
+      "shrimp",
+      "brown rice",
+      "black beans",
+      "bell peppers",
+      "onion",
+      "avocado",
+      "lime"
+    ],
+    "instructions": "Sauté shrimp and peppers with fajita spices. Serve over rice and beans with avocado and lime.",
+    "cooking_time": "25 minutes",
+    "cuisine": "mexican",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "dietary_tags": [
+      "pescatarian",
+      "dairy-free",
+      "gluten-free",
+      "high-protein"
+    ],
+    "allergens": [
+      "shellfish"
+    ],
+    "nutrition": {
+      "calories": 610,
+      "protein_g": 38,
+      "carbs_g": 79,
+      "fat_g": 17,
+      "fiber_g": 15
+    },
+    "cost_per_serving": 6.1,
+    "substitutions": {
+      "shrimp": "seasoned tofu"
+    }
+  },
+  {
+    "id": "mushroom-barley-risotto",
+    "title": "Mushroom Barley Risotto",
+    "description": "Creamy pearl barley with mushrooms, peas, and parmesan.",
+    "ingredients": [
+      "pearl barley",
+      "mushrooms",
+      "peas",
+      "vegetable broth",
+      "onion",
+      "parmesan",
+      "butter"
+    ],
+    "instructions": "Sauté mushrooms and onion, gradually simmer barley with broth, then fold in peas and parmesan.",
+    "cooking_time": "45 minutes",
+    "cuisine": "italian",
+    "meal_types": [
+      "dinner"
+    ],
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "allergens": [
+      "gluten",
+      "dairy"
+    ],
+    "nutrition": {
+      "calories": 570,
+      "protein_g": 22,
+      "carbs_g": 82,
+      "fat_g": 18,
+      "fiber_g": 14
+    },
+    "cost_per_serving": 4.0,
+    "substitutions": {
+      "pearl barley": "brown rice",
+      "parmesan": "nutritional yeast",
+      "butter": "olive oil"
+    }
+  },
+  {
+    "id": "white-bean-salad",
+    "title": "Tuscan White Bean Salad",
+    "description": "White beans, tomatoes, cucumber, and herbs in lemon dressing.",
+    "ingredients": [
+      "cannellini beans",
+      "tomatoes",
+      "cucumber",
+      "arugula",
+      "red onion",
+      "lemon",
+      "olive oil"
+    ],
+    "instructions": "Whisk the dressing, toss with beans and chopped vegetables, and rest for five minutes.",
+    "cooking_time": "15 minutes",
+    "cuisine": "italian",
+    "meal_types": [
+      "lunch"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [],
+    "nutrition": {
+      "calories": 440,
+      "protein_g": 20,
+      "carbs_g": 58,
+      "fat_g": 15,
+      "fiber_g": 17
+    },
+    "cost_per_serving": 2.9,
+    "substitutions": {}
+  },
+  {
+    "id": "banana-energy-bites",
+    "title": "Banana Oat Energy Bites",
+    "description": "No-bake banana oat bites with sunflower seed butter.",
+    "ingredients": [
+      "rolled oats",
+      "banana",
+      "sunflower seed butter",
+      "chia seeds",
+      "cinnamon"
+    ],
+    "instructions": "Mash and mix all ingredients, form into bites, and chill until firm.",
+    "cooking_time": "10 minutes plus chilling",
+    "cuisine": "american",
+    "meal_types": [
+      "breakfast",
+      "snack"
+    ],
+    "dietary_tags": [
+      "vegan",
+      "vegetarian",
+      "dairy-free",
+      "gluten-free"
+    ],
+    "allergens": [],
+    "nutrition": {
+      "calories": 350,
+      "protein_g": 11,
+      "carbs_g": 51,
+      "fat_g": 14,
+      "fiber_g": 10
+    },
+    "cost_per_serving": 1.9,
+    "substitutions": {}
+  }
+]

@@ -1,171 +1,182 @@
-from langchain_anthropic import ChatAnthropic
-from langchain_core.messages import HumanMessage, SystemMessage
-from state import RecipeGraphState
-from models import Recipe
-from rag import store_recipe, search_by_ingredients
-from tools import web_search, wikipedia_search
+from __future__ import annotations
 
-llm = ChatAnthropic(model="claude-sonnet-4-20250514")
+import os
+from typing import Dict, List
 
-BLUE = "\033[94m"
-GREEN = "\033[92m"
-YELLOW = "\033[93m"
-CYAN = "\033[96m"
-RESET = "\033[0m"
-BOLD = "\033[1m"
+import cache
+from models import MealPlan
+from planner import apply_swaps, compose_plan, evaluate, optimize, rank_candidates
+from query_parser import parse_request
+from retrieval import hybrid_search
+from state import NutriGraphState
 
 
-def log_step(step: str, message: str):
-    print(f"\n{BLUE}{BOLD}[Step: {step}]{RESET} {message}")
+def _log(step: str, message: str) -> None:
+    if os.getenv("NUTRIGRAPH_VERBOSE", "1") != "0":
+        print(f"\n[{step}] {message}")
 
 
-def classify_intent(state: RecipeGraphState) -> dict:
-    log_step("classify_intent", f"Classifying query: {CYAN}\"{state['user_query']}\"{RESET}")
-    msg = llm.invoke([
-        SystemMessage(content=(
-            "Classify the user's intent. Reply with ONLY one of these two words:\n"
-            "- find_recipe: if the user wants to find/search for a specific recipe\n"
-            "- match_ingredients: if the user wants to know what they can cook with certain ingredients"
-        )),
-        HumanMessage(content=state["user_query"]),
-    ])
-    intent = msg.content.strip().lower()
-    if "match" in intent or "ingredient" in intent:
-        intent = "match_ingredients"
-    else:
-        intent = "find_recipe"
-    log_step("classify_intent", f"Intent resolved: {GREEN}{intent}{RESET}")
-    return {"intent": intent}
+def _trace(state: NutriGraphState, step: str) -> List[str]:
+    return state.get("trace", []) + [step]
 
 
-def route_by_intent(state: RecipeGraphState) -> str:
-    return state["intent"]
+# 1
+def understand_request(state: NutriGraphState) -> Dict:
+    request = parse_request(state["user_query"], state.get("user_profile"))
+    key = cache.cache_key(state["user_query"], state.get("user_profile", {}))
+    cached = cache.get(key)
+    _log("1/8 understand", f"{request.days} day(s), {request.meal_types}")
+    result = {
+        "request": request,
+        "cache_key": key,
+        "cache_hit": bool(cached),
+        "trace": _trace(state, "understand_request"),
+    }
+    if cached:
+        result["plan"] = MealPlan(**cached["plan"])
+        result["recovery_count"] = cached.get("recovery_count", 0)
+    return result
 
 
-def search_web(state: RecipeGraphState) -> dict:
-    log_step("search_web", "Searching DuckDuckGo and Wikipedia for recipe info...")
-    query = state["user_query"]
-    llm_with_tools = llm.bind_tools([web_search, wikipedia_search])
-
-    messages = [
-        SystemMessage(content=(
-            "You are a recipe research assistant. Use the available tools to search "
-            "for detailed recipe information. Search both the web and Wikipedia. "
-            "Combine the results into a comprehensive recipe description."
-        )),
-        HumanMessage(content=f"Find a detailed recipe for: {query}"),
-    ]
-
-    # Tool calling loop
-    all_results = []
-    for _ in range(5):  # max iterations
-        response = llm_with_tools.invoke(messages)
-        messages.append(response)
-
-        if not response.tool_calls:
-            all_results.append(response.content)
-            break
-
-        for tool_call in response.tool_calls:
-            tool_map = {"web_search": web_search, "wikipedia_search": wikipedia_search}
-            tool_fn = tool_map[tool_call["name"]]
-            log_step("search_web", f"Calling tool: {YELLOW}{tool_call['name']}{RESET}({tool_call['args']})")
-            result = tool_fn.invoke(tool_call["args"])
-            from langchain_core.messages import ToolMessage
-            messages.append(ToolMessage(content=str(result), tool_call_id=tool_call["id"]))
-            all_results.append(str(result))
-
-    return {"search_results": "\n\n".join(all_results)}
+def route_after_understanding(state: NutriGraphState) -> str:
+    return "cached" if state["cache_hit"] else "retrieve"
 
 
-def parse_recipe(state: RecipeGraphState) -> dict:
-    log_step("parse_recipe", "Extracting structured recipe from search results...")
-    structured_llm = llm.with_structured_output(Recipe)
-    recipe = structured_llm.invoke([
-        SystemMessage(content=(
-            "Extract a structured recipe from the following search results. "
-            "Include title, ingredients list, instructions, cooking time, and source URL if available."
-        )),
-        HumanMessage(content=state["search_results"]),
-    ])
-    log_step("parse_recipe", f"Parsed recipe: {GREEN}{recipe.title}{RESET}")
-    return {"recipe": recipe}
+# 2
+def hybrid_retrieve(state: NutriGraphState) -> Dict:
+    request = state["request"].model_copy(deep=True)
+    request.candidate_limit += state.get("recovery_count", 0) * 8
+    candidates, backend = hybrid_search(request)
+    _log("2/8 retrieve", f"{len(candidates)} recipes via {backend}")
+    return {
+        "request": request,
+        "candidates": candidates,
+        "retrieval_backend": backend,
+        "trace": _trace(state, "hybrid_retrieve"),
+    }
 
 
-def store_in_chroma(state: RecipeGraphState) -> dict:
-    recipe = state["recipe"]
-    log_step("store_in_chroma", f"Storing \"{recipe.title}\" in ChromaDB vector store...")
-    store_recipe(recipe)
-    log_step("store_in_chroma", f"{GREEN}Recipe stored successfully{RESET}")
-    return {}
+# 3
+def rank_recipes(state: NutriGraphState) -> Dict:
+    candidates = rank_candidates(state["request"], state["candidates"])
+    _log("3/8 rank", f"{len(candidates)} candidates")
+    return {
+        "candidates": candidates,
+        "trace": _trace(state, "rank_candidates"),
+    }
 
 
-def rag_retrieve(state: RecipeGraphState) -> dict:
-    log_step("rag_retrieve", "Extracting ingredients from query...")
-    msg = llm.invoke([
-        SystemMessage(content=(
-            "Extract the list of ingredients from the user's message. "
-            "Reply with ONLY a comma-separated list of ingredients, nothing else."
-        )),
-        HumanMessage(content=state["user_query"]),
-    ])
-    ingredients = [i.strip() for i in msg.content.split(",")]
-    log_step("rag_retrieve", f"Ingredients: {CYAN}{ingredients}{RESET}")
-    log_step("rag_retrieve", "Searching ChromaDB for matching recipes...")
-    recipes = search_by_ingredients(ingredients)
-    log_step("rag_retrieve", f"Found {GREEN}{len(recipes)}{RESET} matching recipe(s)")
-    return {"rag_results": recipes}
+# 4
+def compose_meal_plan(state: NutriGraphState) -> Dict:
+    plan = compose_plan(state["request"], state["candidates"])
+    _log("4/8 compose", f"{len(plan.items)} meal slots")
+    return {"plan": plan, "trace": _trace(state, "compose_meal_plan")}
 
 
-def generate_suggestions(state: RecipeGraphState) -> dict:
-    log_step("generate_suggestions", "Generating recipe suggestions from RAG results...")
-    recipes = state["rag_results"]
-    if not recipes:
-        return {
-            "final_response": (
-                "I don't have any recipes stored yet. "
-                "Try searching for some recipes first (e.g., 'Find me a recipe for pasta carbonara'), "
-                "then ask me what you can make with your ingredients."
+# 5
+def check_nutrition(state: NutriGraphState) -> Dict:
+    plan = state["plan"].model_copy(deep=True)
+    plan.report = evaluate(plan, state["request"])
+    _log("5/8 nutrition", f"valid={plan.report.nutrition_ok}")
+    return {"plan": plan, "trace": _trace(state, "check_nutrition")}
+
+
+# 6
+def apply_ingredient_swaps(state: NutriGraphState) -> Dict:
+    plan = apply_swaps(state["plan"], state["request"])
+    swap_count = sum(len(item.swaps) for item in plan.items)
+    _log("6/8 swaps", f"{swap_count} substitutions")
+    return {"plan": plan, "trace": _trace(state, "apply_ingredient_swaps")}
+
+
+# 7
+def optimize_plan(state: NutriGraphState) -> Dict:
+    plan = optimize(state["plan"], state["request"], state["candidates"])
+    recovery_count = state.get("recovery_count", 0)
+    needs_recovery = not plan.report.is_valid and recovery_count < 2
+    if needs_recovery:
+        recovery_count += 1
+    _log("7/8 optimize", f"valid={plan.report.is_valid}")
+    return {
+        "plan": plan,
+        "recovery_count": recovery_count,
+        "needs_recovery": needs_recovery,
+        "trace": _trace(state, "optimize_plan"),
+    }
+
+
+def route_after_optimization(state: NutriGraphState) -> str:
+    return "recover" if state["needs_recovery"] else "finalize"
+
+
+def _format(state: NutriGraphState) -> str:
+    request, plan = state["request"], state["plan"]
+    title = (
+        "Recipe discoveries"
+        if request.intent == "discover"
+        else f"{request.days}-day personalized meal plan"
+    )
+    lines = [f"\n{title}", "=" * len(title)]
+    current_day = 0
+    for item in plan.items:
+        if item.day != current_day:
+            current_day = item.day
+            lines += ["", f"Day {current_day}"]
+        recipe = item.recipe
+        lines.append(
+            f"  {item.meal_type.title()}: {recipe.title} "
+            f"({recipe.nutrition.calories:.0f} kcal, "
+            f"{recipe.nutrition.protein_g:.0f} g protein, "
+            f"${recipe.cost_per_serving:.2f})"
+        )
+        if item.swaps:
+            lines.append(
+                "    Swaps: "
+                + ", ".join(f"{old} → {new}" for old, new in item.swaps.items())
             )
-        }
 
-    recipes_text = "\n\n".join(
-        f"**{r.title}**\nIngredients: {', '.join(r.ingredients)}\nCooking time: {r.cooking_time}"
-        for r in recipes
-    )
+    lines += ["", "Daily totals"]
+    for total in plan.report.daily_totals:
+        lines.append(
+            f"  Day {total['day']:.0f}: {total['calories']:.0f} kcal, "
+            f"{total['protein_g']:.0f} g protein, ${total['cost']:.2f}"
+        )
 
-    msg = llm.invoke([
-        SystemMessage(content=(
-            "Based on the user's available ingredients and the recipes below, "
-            "suggest which recipes they can make. Be helpful and mention if they're "
-            "missing any ingredients."
-        )),
-        HumanMessage(content=(
-            f"User's query: {state['user_query']}\n\n"
-            f"Available recipes:\n{recipes_text}"
-        )),
-    ])
-    return {"final_response": msg.content}
+    report = plan.report
+    checks = {
+        "nutrition": report.nutrition_ok,
+        "allergies": report.allergy_safe,
+        "variety": report.variety_ok,
+        "cost": report.budget_ok,
+    }
+    lines += [
+        "",
+        "Constraints: "
+        + " | ".join(f"{name} {'✓' if ok else '⚠'}" for name, ok in checks.items()),
+    ]
+    lines += [f"  - {warning}" for warning in report.violations]
+    lines += [
+        "",
+        f"Total cost: ${plan.total_cost:.2f}",
+        f"Retrieval: {state.get('retrieval_backend', 'cached')}",
+        f"Recovery passes: {state.get('recovery_count', 0)}",
+        f"Cache: {'hit' if state['cache_hit'] else 'miss'} ({cache.backend()})",
+    ]
+    return "\n".join(lines)
 
 
-def format_response(state: RecipeGraphState) -> dict:
-    log_step("format_response", "Formatting final output...")
-    if state.get("final_response"):
-        return {}
-
-    recipe = state["recipe"]
-    response = (
-        f"\n{'='*50}\n"
-        f"  {recipe.title}\n"
-        f"{'='*50}\n\n"
-        f"Cooking Time: {recipe.cooking_time}\n\n"
-        f"Ingredients:\n"
-        + "\n".join(f"  - {ing}" for ing in recipe.ingredients)
-        + f"\n\nInstructions:\n{recipe.instructions}\n"
-    )
-    if recipe.source_url:
-        response += f"\nSource: {recipe.source_url}\n"
-
-    response += f"\n[Stored in vector database for future ingredient matching]\n"
-
-    return {"final_response": response}
+# 8
+def finalize_response(state: NutriGraphState) -> Dict:
+    if not state["cache_hit"]:
+        cache.set(
+            state["cache_key"],
+            {
+                "plan": state["plan"].model_dump(mode="json"),
+                "recovery_count": state.get("recovery_count", 0),
+            },
+        )
+    _log("8/8 finalize", "done")
+    return {
+        "final_response": _format(state),
+        "trace": _trace(state, "finalize_response"),
+    }
